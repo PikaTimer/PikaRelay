@@ -27,10 +27,12 @@ No PHP or Composer is installed system-wide on this machine. Use the copies in `
 .tools/php/php vendor/bin/phpunit --filter testCommandLifecycle
 PHP=.tools/php/php tools/lint.sh                           # php -l + PHPCompatibility (7.4-8.4)
 PHP=.tools/php/php tools/smoke.sh                          # end-to-end over HTTP via php -S
+sh tools/build-release.sh v1.2.0                           # build/pikarelay-1.2.0.zip from HEAD
 ```
 
 - `.tools/php/php` is a static PHP 8.4 build from static-php-cli. There is no PHP 7.4 binary, so 7.4 compatibility is enforced by `phpcs.xml` (PHPCompatibility 10, `testVersion 7.4-8.4`).
 - `composer.json` pins `config.platform.php` to 7.4.33 so that dev dependencies (PHPUnit 9.6) still install for 7.4.
+- Release zips get `src/VERSION` (the tag minus a leading `v`) from `build-release.sh`. `PikaRelay\Version` reads it for the Admin page and falls back to `dev`. Publishing a GitHub release runs `.github/workflows/release.yml`, which builds and attaches the zip.
 
 ## Hard constraints
 
@@ -88,6 +90,14 @@ PHP=.tools/php/php tools/smoke.sh                          # end-to-end over HTT
 - Commands expire after `command_ttl_sec`, and the reader acknowledges them with DELETE.
 
 **Web UI** (`Web/AdminController`, `Web/View`, `src/views/*.php`). Server-rendered templates inside `layout.php`. `View` provides the helpers `$e`, `$url`, `$asset`, `$time` and `$ago`.
+
+**Self-update** (`src/Update/`).
+- `GitHubReleases` (behind the `ReleaseSource` interface) reads the latest upstream release and its `pikarelay-<ver>.zip` asset. `UpdateChecker` caches the result in the `meta` table.
+- `Package` validates a release zip: everything under `pikarelay/`, safe relative paths, no symlinks, size and entry limits, and a valid `src/VERSION`.
+- `Installer` runs these steps in order: lock, pre-flight writability check, backup zip, stage `.pikanew-*` files, rename them over the live files (`index.php` last), then prune obsolete files in `src/` and `assets/`.
+- It never writes `config/config.php` or anything in `config/` and `data/` except the shipped `.htaccess`, `index.html` and `probe.txt` (`Installer::isProtected`).
+- `problems()` lists the reasons self-update is impossible, including a `.git` folder. So the repo itself always shows the manual-update notice.
+- `AppTestCase` installs a `FakeReleaseSource`, so tests never call GitHub. Point `App::setInstaller` at a temp folder (`tests/ReleaseZip`) to test real installs.
 
 **Tests.** Tests extend `tests/AppTestCase`, which runs `App` in-process with a `FixedClock`, a temp SQLite database, and two keys:
 - `reader-key` / `reader-secret`

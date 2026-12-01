@@ -100,6 +100,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 16px 3rem; }
 .heading-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
 .muted { color: var(--muted); }
 .small { font-size: 0.85em; }
+.version { text-align: center; margin-top: 2rem; }
 .notice { background: var(--warn-bg); color: var(--warn-text); padding: 0.6rem 0.8rem; border-radius: 6px; }
 .error { background: var(--error-bg); color: var(--error-text); padding: 0.6rem 0.8rem; border-radius: 6px; }
 
@@ -134,6 +135,9 @@ label.check { flex-direction: row !important; align-items: center; gap: 0.5rem; 
 .row-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1rem; }
 .row-form label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .row-form input[type=number] { width: 6rem; }
+.backups { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+.backups li { padding: 0.3rem 0; }
+.notice p, .notice ul { margin: 0.4rem 0; }
 fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
 legend { font-weight: 600; padding: 0 0.3rem; }
 
